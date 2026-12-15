@@ -41,6 +41,53 @@ The web interface will be available on port 5800 while the VNC server can be acc
 
 **For advanced configuration options please take a look [here](https://github.com/jlesage/docker-baseimage-gui#environment-variables).**
 
+## Docker secrets
+
+Instead of environment variables, the login can be read from [Docker secrets](https://docs.docker.com/compose/how-tos/use-secrets/). This keeps the password out of your compose file, `docker inspect` and the container environment. A secret takes precedence over the matching variable.
+
+| Secret           | Replaces         |
+|------------------|------------------|
+|`idrac_host`      |`IDRAC_HOST`      |
+|`idrac_port`      |`IDRAC_PORT`      |
+|`idrac_user`      |`IDRAC_USER`      |
+|`idrac_password`  |`IDRAC_PASSWORD`  |
+
+Create one file per secret next to your `docker-compose.yml`, without a trailing newline:
+```
+printf '%s' 'idrac1.example.org' > idrac_host.txt
+printf '%s' 'root' > idrac_user.txt
+printf '%s' 'your-password' > idrac_password.txt
+```
+
+The files are read by the container user (UID/GID `1000` by default, see `USER_ID`/`GROUP_ID`), not by root, so give that user access:
+```
+chown 1000:1000 idrac_*.txt
+chmod 400 idrac_*.txt
+```
+
+Then reference them in `docker-compose.yml` and drop the `IDRAC_*` variables (see the `idrac2` service in [docker-compose.yml](docker-compose.yml)):
+```yaml
+services:
+  idrac:
+    image: ghcr.io/second2falcon/docker-idrac6
+    secrets:
+      - idrac_host
+      - idrac_user
+      - idrac_password
+
+secrets:
+  idrac_host:
+    file: ./idrac_host.txt
+  idrac_user:
+    file: ./idrac_user.txt
+  idrac_password:
+    file: ./idrac_password.txt
+```
+
+On startup the log shows `Using Docker secret for IDRAC_PASSWORD` for each secret that was picked up.
+
+Without Swarm these are plain read-only file mounts, not encrypted, so never commit the `.txt` files. The password is also still passed to the iDRAC viewer on its command line, so it is visible in `ps` to anyone with a shell on the Docker host.
+
 ## Volumes
 
 | Path       | Description                                  | Required |
