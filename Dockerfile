@@ -1,4 +1,4 @@
-FROM jlesage/baseimage-gui:debian-13-v4
+FROM jlesage/baseimage-gui:debian-13-v4 AS build
 
 ENV APP_NAME="iDRAC 6"  \
     IDRAC_PORT=443      \
@@ -29,4 +29,23 @@ COPY idrac.java.security /idrac.java.security
 COPY startapp.sh /startapp.sh
 COPY mountiso.sh /mountiso.sh
 
+# Turn every inherited ENV default into an /etc/cont-env.d file. The base
+# image's /init loads those only for variables that are still unset, so
+# anything set on the container still wins, but the image config no longer
+# lists ~40 variables (Proxmox shows them all when an OCI image becomes an LXC).
+RUN env | cut -d= -f1 | grep -vxE 'PATH|HOME|HOSTNAME|PWD|SHLVL|_|IDRAC_.*' | \
+    while read -r var; do printenv "$var" > "/etc/cont-env.d/$var"; done
+
+# ponytail: FROM scratch flattens the image to one layer, the only way to drop
+# inherited ENV; re-declare the base image's runtime config by hand.
+FROM scratch
+COPY --from=build / /
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/base/sbin:/opt/base/bin \
+    IDRAC_HOST=     \
+    IDRAC_USER=     \
+    IDRAC_PASSWORD= \
+    IDRAC_PORT=443
+EXPOSE 5800 5900
+VOLUME ["/config"]
 WORKDIR /app
+CMD ["/init"]

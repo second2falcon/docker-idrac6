@@ -45,6 +45,8 @@ The web interface will be available on port 5800 while the VNC server can be acc
 
 **For advanced configuration options please take a look [here](https://github.com/jlesage/docker-baseimage-gui#environment-variables).**
 
+The image itself only declares the `IDRAC_*` variables, so tools that list an image's environment (e.g. Proxmox when creating an LXC from this OCI image) stay short. All advanced options still work: just add the variable to the container.
+
 ## Docker secrets
 
 Instead of environment variables, the login can be read from [Docker secrets](https://docs.docker.com/compose/how-tos/use-secrets/). This keeps the password out of your compose file, `docker inspect` and the container environment. A secret takes precedence over the matching variable.
