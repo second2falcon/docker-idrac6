@@ -2,7 +2,7 @@ version: '3.1'
 
 services:
   idrac1:
-    image: domistyle/idrac6
+    image: ghcr.io/second2falcon/docker-idrac6
     restart: always
     ports:
       - 5800:5800
@@ -19,7 +19,7 @@ services:
       - /path/to/media:/vmedia
       - /path/to/screenshots:/screenshots
   idrac2:
-    image: domistyle/idrac6
+    image: ghcr.io/second2falcon/docker-idrac6
     restart: always
     ports:
       - 5801:5800
