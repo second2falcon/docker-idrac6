@@ -1,0 +1,10 @@
+# Merged over the JDK's own lib/security/java.security for the iDRAC viewer JVM
+# only (java -Djava.security.properties=/idrac.java.security, see startapp.sh).
+#
+# The viewer trusts any server certificate, so an expired iDRAC certificate is
+# never checked. What JSSE still enforces on port 5900 are these two lists:
+# iDRAC6 only speaks TLSv1.0 and ships weak (MD5/SHA1, 1024-bit RSA) certs.
+# ponytail: both lists cleared like netinvent/ipmi-starter; narrow them to
+# specific entries if someone confirms exactly what every iDRAC6 firmware needs.
+jdk.tls.disabledAlgorithms=
+jdk.certpath.disabledAlgorithms=
