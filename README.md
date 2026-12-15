@@ -60,5 +60,7 @@ Make sure the container user has read & write permission to these folders on the
 * VNC starts with default 1024x768 resolution instead of fullscreen
   * Use "View" -> "Full Screen" to work around this issue
 * Keyboard layout can't be changed
+* Legacy TLS is re-enabled for the viewer JVM only
+  * iDRAC 6 needs TLS 1.0 and weak (MD5/SHA1, 1024-bit) certificates, so `jdk.tls.disabledAlgorithms` and `jdk.certpath.disabledAlgorithms` are cleared via [idrac.java.security](idrac.java.security). An expired iDRAC certificate is not checked by the viewer.
 * Only one iDRAC server can be accessed with a single instance
   * Run multiple containers to work around this issue (e.g. srv1.idrac.example.org, srv2.idrac.example.org)
