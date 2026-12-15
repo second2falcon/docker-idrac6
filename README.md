@@ -56,7 +56,7 @@ Make sure the container user has read & write permission to these folders on the
 * ~Libraries are not loaded correctly~
   * ~Causes error message on start~
   * ~"Pass all keystrokes to server", "Single Cursor" and "Virtual Media" is not available until fixed~
-* User preferences can't be saved
+* User preferences are only kept across restarts if `/app` is a volume (stored in `/app/.java`)
 * VNC starts with default 1024x768 resolution instead of fullscreen
   * Use "View" -> "Full Screen" to work around this issue
 * Keyboard layout can't be changed

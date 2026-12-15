@@ -59,41 +59,31 @@ if [ ! -d "lib" ]; then
     mkdir lib
 fi
 
-if [ ! -f avctKVM.jar ]; then
-    echo "Downloading avctKVM"
+# download DEST NAME [ALT_NAME...]: fetch /software/NAME from the iDRAC, trying each name in turn
+download() {
+    dest="$1"
+    shift
+    for name in "$@"; do
+        echo "Downloading ${name}"
+        # ponytail: SECLEVEL=0 + --tlsv1 so OpenSSL 3 still talks to old iDRAC6 web servers (TLS 1.0, 1024-bit keys/DH)
+        # Download to .part and require a zip header, so a failed or HTML error download never gets cached as a jar
+        if curl -fsSk --tlsv1 --ciphers 'DEFAULT:@SECLEVEL=0' -o "${dest}.part" "https://${IDRAC_HOST}:${IDRAC_PORT}/software/${name}" \
+            && [ "$(head -c 2 "${dest}.part")" = "PK" ]; then
+            mv "${dest}.part" "${dest}"
+            return 0
+        fi
+        echo "${RED}Could not download ${name}${NC}"
+    done
+    rm -f "${dest}.part"
+    echo "${RED}Failed to download ${dest}, please check your settings${NC}"
+    sleep 2
+    exit 2
+}
 
-    wget https://${IDRAC_HOST}:${IDRAC_PORT}/software/avctKVM.jar --no-check-certificate
-
-    if [ ! $? -eq 0 ]; then
-        echo "${RED}Failed to download avctKVM.jar, please check your settings${NC}"
-        sleep 2
-        exit 2
-    fi
-fi
-
-if [ ! -f lib/avctKVMIOLinux64.jar ]; then
-    echo "Downloading avctKVMIOLinux64"
-
-    wget -O lib/avctKVMIOLinux64.jar https://${IDRAC_HOST}:${IDRAC_PORT}/software/avctKVMIOLinux64.jar --no-check-certificate
-
-    if [ ! $? -eq 0 ]; then
-        echo "${RED}Failed to download avctKVMIOLinux64.jar, please check your settings${NC}"
-        sleep 2
-        exit 2
-    fi
-fi
-
-if [ ! -f lib/avctVMLinux64.jar ]; then
-    echo "Downloading avctVMLinux64"
-
-    wget -O lib/avctVMLinux64.jar https://${IDRAC_HOST}:${IDRAC_PORT}/software/avctVMLinux64.jar --no-check-certificate
-
-    if [ ! $? -eq 0 ]; then
-        echo "${RED}Failed to download avctVMLinux64.jar, please check your settings${NC}"
-        sleep 2
-        exit 2
-    fi
-fi
+[ -f avctKVM.jar ] || download avctKVM.jar avctKVM.jar
+# Some firmware only ships the non-64 file names (upstream DomiStyle/docker-idrac6#87)
+[ -f lib/avctKVMIOLinux64.jar ] || download lib/avctKVMIOLinux64.jar avctKVMIOLinux64.jar avctKVMIOLinux.jar
+[ -f lib/avctVMLinux64.jar ] || download lib/avctVMLinux64.jar avctVMLinux64.jar avctVMLinux.jar
 
 cd lib
 
@@ -118,7 +108,7 @@ if [ -n "$IDRAC_KEYCODE_HACK" ]; then
 
     export LD_PRELOAD=/keycode-hack.so
 fi
-exec java -cp avctKVM.jar -Djava.security.properties=/idrac.java.security -Djava.library.path="./lib" com.avocent.idrac.kvm.Main ip=${IDRAC_HOST} kmport=5900 vport=5900 user=${IDRAC_USER} passwd=${IDRAC_PASSWORD} apcp=1 version=2 vmprivilege=true "helpurl=https://${IDRAC_HOST}:443/help/contents.html" &
+exec java -cp avctKVM.jar -Djava.security.properties=/idrac.java.security -Djava.util.prefs.userRoot=/app/.java -Djava.library.path="./lib" com.avocent.idrac.kvm.Main ip=${IDRAC_HOST} kmport=5900 vport=5900 user=${IDRAC_USER} passwd=${IDRAC_PASSWORD} apcp=1 version=2 vmprivilege=true "helpurl=https://${IDRAC_HOST}:443/help/contents.html" &
 
 # If an iso exists at the specified location, mount it
 [ -f "/vmedia/$VIRTUAL_ISO" ] && /mountiso.sh
