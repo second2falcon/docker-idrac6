@@ -24,7 +24,7 @@ docker run -d \
   -e IDRAC_HOST=idrac1.example.org \
   -e IDRAC_USER=root \
   -e IDRAC_PASSWORD=1234 \
-  domistyle/idrac6
+  ghcr.io/second2falcon/docker-idrac6
 ```
 The web interface will be available on port 5800 while the VNC server can be accessed on 5900. Startup might take a few seconds while the Java libraries are downloaded. You can add a volume on /app if you would like to cache them.
 
