@@ -18,24 +18,24 @@ services:
       - ./app:/app
       - ./media:/vmedia
       - ./screenshots:/screenshots
-  idrac2:
-    image: ghcr.io/second2falcon/docker-idrac6
-    restart: always
-    ports:
-      - 5801:5800
-      - 5901:5900
-    secrets:
-      - idrac_host
-      - idrac_user
-      - idrac_password
-    volumes:
-      - ./app2:/app
-      - ./media2:/vmedia
-      - ./screenshots2:/screenshots
-secrets:
-  idrac_host:
-    file: ./idrac_host.txt
-  idrac_user:
-    file: ./idrac_user.txt
-  idrac_password:
-    file: ./idrac_password.txt
+#   idrac2:
+#     image: ghcr.io/second2falcon/docker-idrac6
+#     restart: always
+#     ports:
+#       - 5801:5800
+#       - 5901:5900
+#     secrets:
+#       - idrac_host
+#       - idrac_user
+#       - idrac_password
+#     volumes:
+#       - ./app2:/app
+#       - ./media2:/vmedia
+#       - ./screenshots2:/screenshots
+# secrets:
+#   idrac_host:
+#     file: ./idrac_host.txt
+#   idrac_user:
+#     file: ./idrac_user.txt
+#   idrac_password:
+#     file: ./idrac_password.txt
