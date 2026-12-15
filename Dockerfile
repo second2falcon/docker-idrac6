@@ -40,7 +40,8 @@ RUN env | cut -d= -f1 | grep -vxE 'PATH|HOME|HOSTNAME|PWD|SHLVL|_|IDRAC_.*' | \
 # inherited ENV; re-declare the base image's runtime config by hand.
 FROM scratch
 COPY --from=build / /
-ENV IDRAC_HOST=     \
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/base/sbin:/opt/base/bin \
+    IDRAC_HOST=     \
     IDRAC_USER=     \
     IDRAC_PASSWORD= \
     IDRAC_PORT=443
