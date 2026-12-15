@@ -15,9 +15,9 @@ services:
     # uncomment the below and set to a filename that appears in /vmedia
       # - VIRTUAL_ISO=name_of_iso.iso
     volumes:
-      - /path/to/app:/app
-      - /path/to/media:/vmedia
-      - /path/to/screenshots:/screenshots
+      - ./app:/app
+      - ./media:/vmedia
+      - ./screenshots:/screenshots
   idrac2:
     image: ghcr.io/second2falcon/docker-idrac6
     restart: always
@@ -29,9 +29,9 @@ services:
       - idrac_user
       - idrac_password
     volumes:
-      - /path/to/app:/app
-      - /path/to/media:/vmedia
-      - /path/to/screenshots:/screenshots
+      - ./app2:/app
+      - ./media2:/vmedia
+      - ./screenshots2:/screenshots
 secrets:
   idrac_host:
     file: ./idrac_host.txt
