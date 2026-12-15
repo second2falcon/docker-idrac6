@@ -16,7 +16,7 @@ Container is based on [baseimage-gui](https://github.com/jlesage/docker-baseimag
 
 # Usage
 
-See the docker-compose [here](https://github.com/DomiStyle/docker-idrac6/blob/master/docker-compose.yml) or use this command:
+See the [docker-compose.yml](docker-compose.yml) or use this command:
 ```
 docker run -d \
   -p 5800:5800 \
@@ -37,7 +37,7 @@ The web interface will be available on port 5800 while the VNC server can be acc
 |`IDRAC_PASSWORD`| Password for your iDRAC instance. | Yes |
 |`IDRAC_PORT`| The optional port for the web interface. (443 by default) | No |
 |`IDRAC_KEYCODE_HACK`| If you have issues with keyboard input, try setting this to ``true``. See [here](https://github.com/anchor/idrac-kvm-keyboard-fix) for more infos. | No |
-|`VIRTUAL_MEDIA`| Filename of iso located within /vmedia to automount | No |
+|`VIRTUAL_ISO`| Filename of iso located within /vmedia to automount | No |
 
 **For advanced configuration options please take a look [here](https://github.com/jlesage/docker-baseimage-gui#environment-variables).**
 
@@ -97,6 +97,12 @@ Without Swarm these are plain read-only file mounts, not encrypted, so never com
 |`/screenshots`| Screenshots taken from the virtual console can be stored here. | No |
 
 Make sure the container user has read & write permission to these folders on the host. [More info here](https://github.com/jlesage/docker-baseimage-gui#usergroup-ids).
+
+Create the folders before the first start. Otherwise Docker creates them owned by root and the download fails with `Permission denied`:
+```
+mkdir -p app media screenshots
+chown 1000:1000 app media screenshots
+```
 
 ## Issues & limitations
 
