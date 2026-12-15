@@ -28,6 +28,10 @@ docker run -d \
 ```
 The web interface will be available on port 5800 while the VNC server can be accessed on 5900. Startup might take a few seconds while the Java libraries are downloaded. You can add a volume on /app if you would like to cache them.
 
+### Testing unreleased changes
+
+`latest` is built from `master`. Pull requests from this repository also publish `ghcr.io/second2falcon/docker-idrac6:pr-<number>`. To build another branch, run the *Docker image* workflow from the Actions tab on that branch: it publishes a tag named after the branch (with `/` replaced by `-`, e.g. `fix-foo`).
+
 ## Configuration
 
 | Variable       | Description                                  | Required |
